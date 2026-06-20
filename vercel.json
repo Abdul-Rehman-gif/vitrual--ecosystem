@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/virtual_ecosystem_final.html"
+    }
+  ]
+}

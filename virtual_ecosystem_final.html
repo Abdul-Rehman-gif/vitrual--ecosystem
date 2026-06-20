@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Ecosystem Simulation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4f0;
+  --surface:#ffffff;
+  --surface2:#f8fdf8;
+  --surface3:#eef7ee;
+  --border:#d4e8d4;
+  --border2:#b8d8b8;
+  --accent:#1a5c2a;
+  --accent2:#2d8f47;
+  --accent3:#3aad5a;
+  --accent-light:#e8f5e9;
+  --accent-glow:rgba(26,92,42,0.12);
+  --green:#22C55E;
+  --green-bg:rgba(34,197,94,0.12);
+  --red:#dc2626;
+  --red-bg:rgba(220,38,38,0.1);
+  --amber:#d97706;
+  --amber-bg:rgba(217,119,6,0.1);
+  --blue:#1d6ab0;
+  --blue-bg:rgba(29,106,176,0.1);
+  --text-primary:#1a2e1a;
+  --text-secondary:#4a6b4a;
+  --text-muted:#7a9a7a;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:24px;
+  --shadow:0 2px 12px rgba(26,92,42,0.1);
+  --shadow-lg:0 4px 24px rgba(26,92,42,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:var(--bg);color:var(--text-primary);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surface2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* AUTH */
+.auth{position:fixed;inset:0;background:linear-gradient(135deg,#1a5c2a 0%,#2d8f47 50%,#1a5c2a 100%);display:flex;align-items:center;justify-content:center;z-index:1000}
+.auth::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.auth-card{width:420px;background:var(--surface);border-radius:var(--radius-xl);padding:48px 40px;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.auth-card::after{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent3))}
+.auth-logo{width:60px;height:60px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:24px;box-shadow:0 4px 16px rgba(26,92,42,0.4)}
+.auth-card h1{font-size:26px;font-weight:700;color:var(--text-primary);margin-bottom:6px}
+.auth-card p{font-size:14px;color:var(--text-muted);margin-bottom:32px}
+.fgroup{margin-bottom:16px}
+.fgroup label{display:block;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.07em}
+.fgroup input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;font-size:14px;color:var(--text-primary);outline:none;transition:all 0.2s}
+.fgroup input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.auth-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;letter-spacing:0.02em;transition:all 0.2s;box-shadow:0 4px 12px rgba(26,92,42,0.35)}
+.auth-btn:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,92,42,0.4)}
+.auth-btn:active{transform:scale(0.98)}
+.auth-err{background:var(--red-bg);border:1px solid rgba(220,38,38,0.2);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:12px;display:none}
+.auth-hint{font-size:12px;color:var(--text-muted);text-align:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.auth-hint strong{color:var(--accent)}
+
+/* LAYOUT */
+.app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:248px;background:var(--surface);border-right:1.5px solid var(--border);display:flex;flex-direction:column;z-index:100;box-shadow:2px 0 12px rgba(26,92,42,0.06)}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sidebar-logo .ico{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 2px 8px rgba(26,92,42,0.3)}
+.sidebar-logo h2{font-size:15px;font-weight:700;color:var(--text-primary);line-height:1.2}
+.sidebar-logo span{font-size:11px;color:var(--text-muted)}
+.sidebar-section{padding:18px 16px 7px;font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.09em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:2px 8px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:500;color:var(--text-secondary);transition:all 0.15s;border:1.5px solid transparent}
+.nav-item:hover{background:var(--accent-light);color:var(--accent)}
+.nav-item.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav-item.active .nav-badge{background:rgba(255,255,255,0.2);color:#fff}
+.nav-item .ni{width:20px;text-align:center;font-size:15px}
+.nav-badge{margin-left:auto;background:var(--surface3);border-radius:20px;padding:2px 8px;font-size:10px;font-weight:600;color:var(--text-muted)}
+.hab-switcher{margin:10px 8px;background:var(--accent-light);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:10px}
+.hab-switcher:hover{border-color:var(--accent);background:var(--surface3)}
+.hab-dot{width:9px;height:9px;border-radius:50%;background:var(--accent3);flex-shrink:0;box-shadow:0 0 0 2px rgba(58,173,90,0.3)}
+.hab-switcher-text{flex:1}
+.hab-switcher-name{font-size:13px;font-weight:600;color:var(--accent)}
+.hab-switcher-label{font-size:11px;color:var(--text-muted)}
+.hab-switcher-arrow{font-size:12px;color:var(--text-muted)}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1.5px solid var(--border)}
+.user-chip{display:flex;align-items:center;gap:10px}
+.user-avatar{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:13px;font-weight:600;color:var(--text-primary)}
+.user-id{font-size:11px;color:var(--text-muted)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px rgba(34,197,94,0.25);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 2px rgba(34,197,94,0.25)}50%{opacity:0.7;box-shadow:0 0 0 4px rgba(34,197,94,0.1)}}
+
+/* MAIN */
+.main{margin-left:248px;padding:28px 32px;min-height:100vh}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px}
+.page-title h1{font-size:22px;font-weight:700;color:var(--text-primary);margin-bottom:4px}
+.page-title p{font-size:13px;color:var(--text-muted)}
+.header-badge{display:flex;align-items:center;gap:6px;background:var(--accent-light);border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--accent)}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.metric-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:20px;position:relative;overflow:hidden;transition:all 0.2s;box-shadow:var(--shadow)}
+.metric-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.metric-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+.metric-card:nth-child(1)::after{background:linear-gradient(90deg,var(--accent),transparent)}
+.metric-card:nth-child(2)::after{background:linear-gradient(90deg,var(--blue),transparent)}
+.metric-card:nth-child(3)::after{background:linear-gradient(90deg,var(--amber),transparent)}
+.metric-card:nth-child(4)::after{background:linear-gradient(90deg,var(--accent3),transparent)}
+.metric-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.metric-val{font-size:30px;font-weight:700;color:var(--text-primary);line-height:1;margin-bottom:5px}
+.metric-lbl{font-size:12px;color:var(--text-muted);font-weight:500}
+
+/* CHIPS */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.chip-green{background:var(--green-bg);color:#15803d}
+.chip-red{background:var(--red-bg);color:var(--red)}
+.chip-blue{background:var(--blue-bg);color:var(--blue)}
+.chip-amber{background:var(--amber-bg);color:var(--amber)}
+.chip-accent{background:var(--accent-light);color:var(--accent)}
+
+/* CARDS */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+.card-header{padding:16px 20px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.card-header h3{font-size:14px;font-weight:600;color:var(--text-primary)}
+.card-body{padding:20px}
+.card-body-p0{padding:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+
+/* ENV */
+.env-stat{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;transition:all 0.15s}
+.env-stat:hover{border-color:var(--accent);background:var(--accent-light)}
+.env-stat-lbl{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;font-weight:600}
+.env-stat-val{font-size:20px;font-weight:700;color:var(--text-primary)}
+
+/* SLIDERS */
+.slider-block{margin-bottom:18px}
+.slider-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.slider-top label{font-size:13px;font-weight:500;color:var(--text-secondary)}
+.sval{font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-light);padding:3px 12px;border-radius:20px;border:1px solid var(--border)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;background:var(--surface3);border-radius:3px;outline:none;border:1px solid var(--border)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff;box-shadow:0 2px 6px rgba(26,92,42,0.3)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;border:1.5px solid transparent;white-space:nowrap}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;box-shadow:0 2px 8px rgba(26,92,42,0.3)}
+.btn-primary:hover{opacity:0.9;box-shadow:0 4px 14px rgba(26,92,42,0.35)}
+.btn-ghost{background:var(--surface);color:var(--text-primary);border-color:var(--border)}
+.btn-ghost:hover{background:var(--accent-light);border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:rgba(220,38,38,0.2)}
+.btn-danger:hover{background:rgba(220,38,38,0.15)}
+.btn-sm{padding:6px 14px;font-size:12px}
+
+/* SPECIES */
+.species-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1.5px solid var(--border);transition:background 0.15s}
+.species-item:last-child{border-bottom:none}
+.species-item:hover{background:var(--surface2)}
+.sp-avatar{width:44px;height:44px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sp-info{flex:1}
+.sp-name{font-size:14px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px;color:var(--text-primary)}
+.sp-pop{font-size:12px;color:var(--text-muted);margin-bottom:6px}
+.sp-bar-bg{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.sp-bar-fill{height:100%;border-radius:3px;transition:width 0.5s}
+
+/* RESOURCES */
+.res-item{padding:14px 20px;border-bottom:1.5px solid var(--border)}
+.res-item:last-child{border-bottom:none}
+.res-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.res-name{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text-primary)}
+.res-val{font-size:13px;font-weight:700;color:var(--accent)}
+.res-bar-bg{height:7px;background:var(--surface3);border-radius:4px;overflow:hidden}
+.res-bar-fill{height:100%;border-radius:4px;transition:width 0.5s}
+
+/* FORM */
+.type-picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.type-btn{padding:8px 18px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text-secondary);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.type-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.type-btn.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.form-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.form-row label{min-width:110px;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em}
+.form-row input,.form-row select{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--text-primary);outline:none;transition:all 0.2s}
+.form-row input:focus,.form-row select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+
+/* SIMULATION */
+.sim-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.sim-stat{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-md);padding:14px 16px}
+.sim-stat .ssl{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;font-weight:600}
+.sim-stat .ssv{font-size:22px;font-weight:700;color:var(--text-primary)}
+.sim-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.log-terminal{background:#0d1a0f;border:1.5px solid var(--border);border-radius:var(--radius-md);padding:16px;font-family:'Courier New',monospace;font-size:12px;max-height:200px;overflow-y:auto;color:#a8d8a8}
+.log-entry{padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.lt{color:#4ade80;margin-right:8px}
+.lmsg{color:#bbf7d0}
+
+/* COMPARE */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmp-card{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
+.cmp-head{padding:14px 18px;border-bottom:1.5px solid var(--border);font-size:14px;font-weight:700;color:var(--text-primary);background:var(--accent-light)}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;border-bottom:1px solid var(--border)}
+.cmp-row:last-child{border-bottom:none}
+.cmp-row .ck{font-size:12px;color:var(--text-muted)}
+.cmp-row .cv{font-size:13px;font-weight:700;color:var(--text-primary)}
+.win{color:var(--accent)!important}
+
+.empty{font-size:13px;color:var(--text-muted);padding:24px;text-align:center;font-style:italic}
+.panel{display:none}
+.panel.active{display:block}
+.divider{height:1.5px;background:var(--border);margin:20px 0}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="auth" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">🌿</div>
+    <h1>Virtual Ecosystem</h1>
+    <p>Sign in to access the Simulation System — UCP BSCS</p>
+    <div class="auth-err" id="authErr">❌ Invalid credentials. Please try again.</div>
+    <div class="fgroup"><label>Username</label><input id="un" placeholder="Enter your username" /></div>
+    <div class="fgroup"><label>Password</label><input id="pw" type="password" placeholder="Enter your password" /></div>
+    <button class="auth-btn" onclick="doAuth()">🔐 Sign In</button>
+    <p class="auth-hint">Demo: <strong>Mohsin</strong> / <strong>ucp@123</strong></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="ico">🌿</div>
+      <div>
+        <h2>VEcoSim</h2>
+        <span>Ecosystem Simulation</span>
+      </div>
+    </div>
+
+    <div class="hab-switcher" onclick="switchHabitat()">
+      <div class="hab-dot" id="habDot"></div>
+      <div class="hab-switcher-text">
+        <div class="hab-switcher-name" id="habName">Forest Ecosystem</div>
+        <div class="hab-switcher-label">Click to switch habitat</div>
+      </div>
+      <div class="hab-switcher-arrow">⇄</div>
+    </div>
+
+    <div class="sidebar-section">Main Menu</div>
+    <div class="nav-item active" onclick="showPanel('dashboard',this)"><span class="ni">🏠</span> Dashboard <span class="nav-badge" id="nb-dash">Home</span></div>
+    <div class="nav-item" onclick="showPanel('environment',this)"><span class="ni">🌡️</span> Environment</div>
+    <div class="nav-item" onclick="showPanel('species',this)"><span class="ni">🐾</span> Species <span class="nav-badge" id="nb-sp">0</span></div>
+    <div class="nav-item" onclick="showPanel('resources',this)"><span class="ni">💧</span> Resources <span class="nav-badge" id="nb-rs">0</span></div>
+
+    <div class="sidebar-section">Simulation</div>
+    <div class="nav-item" onclick="showPanel('simulation',this)"><span class="ni">▶️</span> Run Simulation</div>
+    <div class="nav-item" onclick="showPanel('compare',this)"><span class="ni">📊</span> Compare Habitats</div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar">M</div>
+        <div style="flex:1">
+          <div class="user-name">Muhammad Mohsin</div>
+          <div class="user-id">L1F24BSCS0988 · UCP</div>
+        </div>
+        <div class="live-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-header">
+        <div class="page-title">
+          <h1 id="dashTitle">Forest Ecosystem</h1>
+          <p>Virtual Ecosystem Simulation — Muhammad Mohsin & Abdul Rehman</p>
+        </div>
+        <div class="header-badge"><div class="live-dot"></div> Live Monitoring</div>
+      </div>
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-icon" style="background:var(--green-bg)">🐾</div>
+          <div class="metric-val" id="m-sp">0</div>
+          <div class="metric-lbl">Total Species</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:var(--blue-bg)">📊</div>
+          <div class="metric-val" id="m-bm">0</div>
+          <div class="metric-lbl">Total Biomass</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:var(--amber-bg)">💧</div>
+          <div class="metric-val" id="m-rs">0</div>
+          <div class="metric-lbl">Resources</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:var(--accent-light)">🌱</div>
+          <div class="metric-val" id="m-bd">0.00</div>
+          <div class="metric-lbl">Biodiversity Index</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><h3>🌡️ Environment Snapshot</h3><span class="chip chip-green">● Live</span></div>
+          <div class="card-body"><div id="envSnap"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>🐾 Species Overview</h3><span class="chip chip-accent" id="sp-snap-count">0 species</span></div>
+          <div class="card-body-p0"><div id="spSnap"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENVIRONMENT -->
+    <div class="panel" id="panel-environment">
+      <div class="page-header">
+        <div class="page-title"><h1>🌡️ Environment</h1><p>Configure habitat environmental parameters</p></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><h3>📋 Current Readings</h3></div>
+          <div class="card-body"><div id="envFull"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>⚙️ Adjust Parameters</h3></div>
+          <div class="card-body">
+            <div class="slider-block"><div class="slider-top"><label>🌡️ Temperature</label><div class="sval" id="sv-temp">25°C</div></div><input type="range" min="-10" max="50" value="25" id="sl-temp" oninput="slv('sv-temp',this.value,'°C')"></div>
+            <div class="slider-block"><div class="slider-top"><label>💧 Humidity</label><div class="sval" id="sv-hum">50%</div></div><input type="range" min="0" max="100" value="50" id="sl-hum" oninput="slv('sv-hum',this.value,'%')"></div>
+            <div class="slider-block"><div class="slider-top"><label>🌧️ Rainfall</label><div class="sval" id="sv-rain">0mm</div></div><input type="range" min="0" max="500" value="0" id="sl-rain" oninput="slv('sv-rain',this.value,'mm')"></div>
+            <div class="slider-block"><div class="slider-top"><label>💨 Wind Speed</label><div class="sval" id="sv-wind">5km/h</div></div><input type="range" min="0" max="100" value="5" id="sl-wind" oninput="slv('sv-wind',this.value,'km/h')"></div>
+            <div class="slider-block"><div class="slider-top"><label>☢️ Pollution</label><div class="sval" id="sv-poll">0</div></div><input type="range" min="0" max="100" value="0" id="sl-poll" oninput="slv('sv-poll',this.value,'')"></div>
+            <button class="btn btn-primary" onclick="applyEnv()">✅ Apply Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPECIES -->
+    <div class="panel" id="panel-species">
+      <div class="page-header">
+        <div class="page-title"><h1>🐾 Species Management</h1><p>Add, monitor and manage species populations</p></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><h3>Species List</h3><span class="chip chip-accent" id="sp-count-chip">0 species</span></div>
+          <div class="card-body-p0"><div id="spList"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>➕ Add New Species</h3></div>
+          <div class="card-body">
+            <p style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px">Select Type</p>
+            <div class="type-picker" id="typePicker">
+              <button class="type-btn sel" onclick="selType(this,'Herbivore')">🐇 Herbivore</button>
+              <button class="type-btn" onclick="selType(this,'Predator')">🦅 Predator</button>
+              <button class="type-btn" onclick="selType(this,'Plant')">🌿 Plant</button>
+              <button class="type-btn" onclick="selType(this,'General')">🔵 General</button>
+            </div>
+            <div class="form-row"><label>Name</label><input id="s-name" placeholder="e.g. Snow Leopard" /></div>
+            <div class="form-row"><label>Population</label><input id="s-pop" type="number" value="100" min="1" /></div>
+            <button class="btn btn-primary" onclick="addSpecies()">➕ Add to Habitat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="panel" id="panel-resources">
+      <div class="page-header">
+        <div class="page-title"><h1>💧 Resources</h1><p>Manage habitat resources and availability</p></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><h3>Resource Inventory</h3></div>
+          <div class="card-body-p0"><div id="resList"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>➕ Add Resource</h3></div>
+          <div class="card-body">
+            <div class="form-row"><label>Name</label><input id="r-name" placeholder="e.g. Freshwater Lake" /></div>
+            <div class="form-row"><label>Type</label><select id="r-type"><option>Water</option><option>Soil</option><option>Vegetation</option></select></div>
+            <div class="form-row"><label>Amount</label><input id="r-amt" type="number" value="500" min="1" /></div>
+            <div class="form-row"><label>Renewable</label><select id="r-ren"><option value="1">Yes ♻️</option><option value="0">No</option></select></div>
+            <button class="btn btn-primary" onclick="addResource()">➕ Add Resource</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMULATION -->
+    <div class="panel" id="panel-simulation">
+      <div class="page-header">
+        <div class="page-title"><h1>▶️ Simulation Engine</h1><p>Run and monitor ecosystem simulation steps</p></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><h3>📊 Habitat Status</h3></div>
+        <div class="card-body"><div class="sim-stat-grid" id="simStats"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>🎮 Controls</h3></div>
+        <div class="card-body">
+          <div class="sim-btns">
+            <button class="btn btn-primary" onclick="runStep()">▶ Run Simulation Step</button>
+            <button class="btn btn-ghost" onclick="runImpact()">☢️ Environmental Impact</button>
+            <button class="btn btn-ghost" onclick="calcBio()">🌱 Recalc Biodiversity</button>
+            <button class="btn btn-danger" onclick="resetSim()">↺ Reset</button>
+          </div>
+          <div class="log-terminal" id="logBox"><span style="color:#4a6b4a">// Simulation log will appear here...</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPARE -->
+    <div class="panel" id="panel-compare">
+      <div class="page-header">
+        <div class="page-title"><h1>📊 Compare Habitats</h1><p>Side-by-side Forest vs Ocean analysis</p></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>🌲 Forest vs 🌊 Ocean</h3></div>
+        <div class="card-body"><div class="cmp-grid" id="cmpArea"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const D={
+  forest:{name:'Forest Ecosystem',id:'H001',cap:2000,env:{temp:22,hum:70,rain:120,wind:8,poll:10},species:[],res:[]},
+  ocean:{name:'Ocean Ecosystem',id:'H002',cap:5000,env:{temp:18,hum:90,rain:200,wind:25,poll:5},species:[],res:[]}
+};
+let cur='forest',selST='Herbivore',step=0;
+function H(){return D[cur];}
+
+function doAuth(){
+  const u=document.getElementById('un').value.trim();
+  const p=document.getElementById('pw').value.trim();
+  if(u==='Mohsin'&&p==='ucp@123'){
+    document.getElementById('authScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+    initD(); render();
+  } else {
+    document.getElementById('authErr').style.display='block';
+  }
+}
+document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth();});
+
+function initD(){
+  D.forest.species=[{n:'Deer',t:'Herbivore',p:150,e:'🦌'},{n:'Wolf',t:'Predator',p:30,e:'🐺'},{n:'Oak Tree',t:'Plant',p:500,e:'🌳'}];
+  D.forest.res=[{n:'River Water',t:'Water',a:1200,r:true},{n:'Forest Soil',t:'Soil',a:800,r:false},{n:'Grass Field',t:'Vegetation',a:600,r:true}];
+  D.ocean.species=[{n:'Tuna Fish',t:'Herbivore',p:800,e:'🐟'},{n:'Great Shark',t:'Predator',p:50,e:'🦈'},{n:'Seaweed',t:'Plant',p:3000,e:'🌿'}];
+  D.ocean.res=[{n:'Ocean Water',t:'Water',a:9999,r:true},{n:'Coral Reef',t:'Vegetation',a:400,r:true}];
+}
+
+function switchHabitat(){
+  cur=cur==='forest'?'ocean':'forest';
+  const h=H();
+  document.getElementById('habName').textContent=h.name;
+  document.getElementById('dashTitle').textContent=h.name;
+  document.getElementById('habDot').style.background=cur==='ocean'?'#3B82F6':'#22C55E';
+  render();
+}
+
+function showPanel(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='compare')renderCompare();
+  if(id==='simulation')renderSimStats();
+}
+
+function slv(id,v,u){document.getElementById(id).textContent=v+u;}
+
+function render(){
+  renderMetrics();renderEnvSnap();renderSpSnap();
+  renderEnvFull();renderSpList();renderResList();renderSimStats();
+  document.getElementById('nb-sp').textContent=H().species.length;
+  document.getElementById('nb-rs').textContent=H().res.length;
+  document.getElementById('sp-count-chip').textContent=H().species.length+' species';
+  document.getElementById('sp-snap-count').textContent=H().species.length+' species';
+}
+
+function getBio(){const h=H();return h.species.length>0?((h.species.length+h.res.length)/(h.species.length+h.res.length+10)).toFixed(2):'0.00';}
+
+function renderMetrics(){
+  const h=H(),pop=h.species.reduce((a,s)=>a+s.p,0);
+  document.getElementById('m-sp').textContent=h.species.length;
+  document.getElementById('m-bm').textContent=pop.toLocaleString();
+  document.getElementById('m-rs').textContent=h.res.length;
+  document.getElementById('m-bd').textContent=getBio();
+}
+
+function renderEnvSnap(){
+  const e=H().env;
+  document.getElementById('envSnap').innerHTML=`
+    <div class="env-stat" style="margin-bottom:10px"><div class="env-stat-lbl">🌡️ Temperature</div><div class="env-stat-val">${e.temp}°C</div></div>
+    <div class="env-stat" style="margin-bottom:10px"><div class="env-stat-lbl">💧 Humidity</div><div class="env-stat-val">${e.hum}%</div></div>
+    <div class="env-stat"><div class="env-stat-lbl">☢️ Pollution</div><div class="env-stat-val" style="color:${e.poll>50?'var(--red)':'var(--accent)'}">${e.poll}</div></div>`;
+}
+
+function spBg(t){return{Herbivore:'rgba(34,197,94,0.15)',Predator:'rgba(220,38,38,0.12)',Plant:'rgba(26,92,42,0.12)',General:'rgba(29,106,176,0.12)'}[t]||'#eee';}
+function spColor(t){return{Herbivore:'#22C55E',Predator:'#dc2626',Plant:'#1a5c2a',General:'#1d6ab0'}[t]||'#888';}
+function spChip(t){return{Herbivore:'chip-green',Predator:'chip-red',Plant:'chip-accent',General:'chip-blue'}[t]||'chip-blue';}
+
+function renderSpSnap(){
+  const s=H().species;
+  document.getElementById('spSnap').innerHTML=s.length===0?
+    '<div class="empty">No species yet</div>':
+    s.slice(0,4).map(sp=>`
+      <div class="species-item">
+        <div class="sp-avatar" style="background:${spBg(sp.t)}">${sp.e}</div>
+        <div class="sp-info">
+          <div class="sp-name">${sp.n} <span class="chip ${spChip(sp.t)}">${sp.t}</span></div>
+          <div class="sp-pop">Population: ${sp.p.toLocaleString()}</div>
+        </div>
+      </div>`).join('');
+}
+
+function renderEnvFull(){
+  const e=H().env;
+  const items=[['🌡️','Temperature',e.temp+'°C'],['💧','Humidity',e.hum+'%'],['🌧️','Rainfall',e.rain+' mm'],['💨','Wind Speed',e.wind+' km/h'],['☢️','Pollution Level',e.poll],['🏕️','Habitat',H().name]];
+  document.getElementById('envFull').innerHTML='<div class="grid2">'+items.map(i=>`
+    <div class="env-stat"><div class="env-stat-lbl">${i[0]} ${i[1]}</div><div class="env-stat-val" style="font-size:17px">${i[2]}</div></div>`).join('')+'</div>';
+  const env=H().env;
+  document.getElementById('sl-temp').value=env.temp; slv('sv-temp',env.temp,'°C');
+  document.getElementById('sl-hum').value=env.hum; slv('sv-hum',env.hum,'%');
+  document.getElementById('sl-rain').value=env.rain; slv('sv-rain',env.rain,'mm');
+  document.getElementById('sl-wind').value=env.wind; slv('sv-wind',env.wind,'km/h');
+  document.getElementById('sl-poll').value=env.poll; slv('sv-poll',env.poll,'');
+}
+
+function applyEnv(){
+  H().env.temp=+document.getElementById('sl-temp').value;
+  H().env.hum=+document.getElementById('sl-hum').value;
+  H().env.rain=+document.getElementById('sl-rain').value;
+  H().env.wind=+document.getElementById('sl-wind').value;
+  H().env.poll=+document.getElementById('sl-poll').value;
+  render(); addLog('✅ Environment updated — '+H().name);
+}
+
+function renderSpList(){
+  const s=H().species,mx=Math.max(...s.map(x=>x.p),1);
+  document.getElementById('spList').innerHTML=s.length===0?
+    '<div class="empty">No species added yet.<br>Add one from the form →</div>':
+    s.map((sp,i)=>`
+      <div class="species-item">
+        <div class="sp-avatar" style="background:${spBg(sp.t)}">${sp.e}</div>
+        <div class="sp-info">
+          <div class="sp-name">${sp.n} <span class="chip ${spChip(sp.t)}">${sp.t}</span></div>
+          <div class="sp-pop">Population: ${sp.p.toLocaleString()}</div>
+          <div class="sp-bar-bg"><div class="sp-bar-fill" style="width:${Math.round(sp.p/mx*100)}%;background:${spColor(sp.t)}"></div></div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeSpecies(${i})">Remove</button>
+      </div>`).join('');
+}
+
+function renderResList(){
+  const r=H().res;
+  document.getElementById('resList').innerHTML=r.length===0?
+    '<div class="empty">No resources yet.</div>':
+    r.map(rs=>`
+      <div class="res-item">
+        <div class="res-top">
+          <div class="res-name">${rs.n} <span class="chip ${rs.t==='Water'?'chip-blue':rs.t==='Soil'?'chip-amber':'chip-green'}">${rs.t}</span>${rs.r?' <span class="chip chip-accent">♻️ Renewable</span>':''}</div>
+          <div class="res-val">${Math.round(rs.a).toLocaleString()} units</div>
+        </div>
+        <div class="res-bar-bg"><div class="res-bar-fill" style="width:${Math.min(100,rs.a/100)}%;background:${rs.t==='Water'?'#1d6ab0':rs.t==='Soil'?'#d97706':'#1a5c2a'}"></div></div>
+      </div>`).join('');
+}
+
+function renderSimStats(){
+  const h=H(),pop=h.species.reduce((a,s)=>a+s.p,0),over=pop>h.cap;
+  document.getElementById('simStats').innerHTML=`
+    <div class="sim-stat"><div class="ssl">Total Biomass</div><div class="ssv">${pop.toLocaleString()}</div></div>
+    <div class="sim-stat"><div class="ssl">Habitat Capacity</div><div class="ssv">${h.cap.toLocaleString()}</div></div>
+    <div class="sim-stat"><div class="ssl">Steps Completed</div><div class="ssv">${step}</div></div>
+    <div class="sim-stat"><div class="ssl">Over Capacity</div><div class="ssv" style="color:${over?'var(--red)':'var(--accent)'}">${over?'⚠️ Yes':'✅ No'}</div></div>`;
+}
+
+function addLog(msg){
+  const b=document.getElementById('logBox');
+  if(b.querySelector('span'))b.innerHTML='';
+  const t=new Date(),ts=`${t.getHours().toString().padStart(2,'0')}:${t.getMinutes().toString().padStart(2,'0')}:${t.getSeconds().toString().padStart(2,'0')}`;
+  b.innerHTML+=`<div class="log-entry"><span class="lt">[${ts}]</span><span class="lmsg">${msg}</span></div>`;
+  b.scrollTop=b.scrollHeight;
+}
+
+function runStep(){
+  step++;
+  H().res.forEach(r=>{if(r.r){r.a+=5;addLog('♻️ "'+r.n+'" regenerated +5 → '+Math.round(r.a)+' units');}});
+  H().species.forEach(s=>{const g=Math.max(1,Math.floor(s.p*0.1));s.p+=g;addLog('📈 "'+s.n+'" population +'+g+' → '+s.p);});
+  render(); addLog('— ✅ Step '+step+' completed —');
+}
+
+function runImpact(){
+  const poll=H().env.poll;
+  H().species.forEach(s=>{const r=Math.floor(poll/10);s.p=Math.max(0,s.p-r);addLog('☢️ "'+s.n+'" -'+r+' → '+s.p);});
+  render(); addLog('— Environmental impact applied (Pollution: '+poll+') —');
+}
+
+function calcBio(){
+  addLog('🌱 Biodiversity Index: '+getBio());
+  render();
+}
+
+function resetSim(){
+  step=0; initD();
+  document.getElementById('logBox').innerHTML='<span style="color:#4a6b4a">// Simulation reset. Ready.</span>';
+  render();
+}
+
+function selType(btn,type){
+  selST=type;
+  document.querySelectorAll('#typePicker .type-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function addSpecies(){
+  const n=document.getElementById('s-name').value.trim();
+  const p=parseInt(document.getElementById('s-pop').value)||100;
+  if(!n){alert('Please enter a species name!');return;}
+  const em={Herbivore:'🐇',Predator:'🦅',Plant:'🌿',General:'🔵'};
+  H().species.push({n,t:selST,p,e:em[selST]});
+  document.getElementById('s-name').value='';
+  addLog('➕ Added '+selST+': "'+n+'" (Pop: '+p+')');
+  render();
+}
+
+function removeSpecies(i){
+  addLog('🗑️ Removed: "'+H().species[i].n+'"');
+  H().species.splice(i,1); render();
+}
+
+function addResource(){
+  const n=document.getElementById('r-name').value.trim();
+  const t=document.getElementById('r-type').value;
+  const a=parseFloat(document.getElementById('r-amt').value)||500;
+  const r=document.getElementById('r-ren').value==='1';
+  if(!n){alert('Please enter a resource name!');return;}
+  H().res.push({n,t,a,r});
+  document.getElementById('r-name').value='';
+  addLog('➕ Resource "'+n+'" added ('+t+', '+a+' units)');
+  render();
+}
+
+function renderCompare(){
+  const f=D.forest,o=D.ocean;
+  const fp=f.species.reduce((a,s)=>a+s.p,0),op=o.species.reduce((a,s)=>a+s.p,0);
+  document.getElementById('cmpArea').innerHTML=`
+    <div class="cmp-card">
+      <div class="cmp-head">🌲 ${f.name}</div>
+      <div class="cmp-row"><span class="ck">Species Count</span><span class="cv ${f.species.length>=o.species.length?'win':''}">${f.species.length}</span></div>
+      <div class="cmp-row"><span class="ck">Total Biomass</span><span class="cv ${fp>=op?'win':''}">${fp.toLocaleString()}</span></div>
+      <div class="cmp-row"><span class="ck">Resources</span><span class="cv ${f.res.length>=o.res.length?'win':''}">${f.res.length}</span></div>
+      <div class="cmp-row"><span class="ck">Capacity</span><span class="cv">${f.cap.toLocaleString()}</span></div>
+      <div class="cmp-row"><span class="ck">Temperature</span><span class="cv">${f.env.temp}°C</span></div>
+      <div class="cmp-row"><span class="ck">Humidity</span><span class="cv">${f.env.hum}%</span></div>
+      <div class="cmp-row"><span class="ck">Pollution</span><span class="cv" style="color:${f.env.poll>50?'var(--red)':'var(--accent)'}">${f.env.poll}</span></div>
+    </div>
+    <div class="cmp-card">
+      <div class="cmp-head">🌊 ${o.name}</div>
+      <div class="cmp-row"><span class="ck">Species Count</span><span class="cv ${o.species.length>=f.species.length?'win':''}">${o.species.length}</span></div>
+      <div class="cmp-row"><span class="ck">Total Biomass</span><span class="cv ${op>=fp?'win':''}">${op.toLocaleString()}</span></div>
+      <div class="cmp-row"><span class="ck">Resources</span><span class="cv ${o.res.length>=f.res.length?'win':''}">${o.res.length}</span></div>
+      <div class="cmp-row"><span class="ck">Capacity</span><span class="cv">${o.cap.toLocaleString()}</span></div>
+      <div class="cmp-row"><span class="ck">Temperature</span><span class="cv">${o.env.temp}°C</span></div>
+      <div class="cmp-row"><span class="ck">Humidity</span><span class="cv">${o.env.hum}%</span></div>
+      <div class="cmp-row"><span class="ck">Pollution</span><span class="cv" style="color:${o.env.poll>50?'var(--red)':'var(--accent)'}">${o.env.poll}</span></div>
+    </div>`;
+}
+</script>
+</body>
+</html>
